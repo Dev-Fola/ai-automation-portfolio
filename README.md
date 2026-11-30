@@ -8,7 +8,7 @@ Technical program manager with 13+ years of Agile delivery and systems integrati
 |---|---|---|
 | [Claim Dispute Analyzer](case-studies/01-claim-dispute-analyzer.md) | Compares two competing cost estimates on an insurance claim and writes the dispute report and supplement letter. Two AI passes: one drafts, one audits | Make.com, Claude API, web forms, Stripe |
 | [Missed-Call Text-Back](case-studies/02-missed-call-text-back.md) | Texts missed callers within seconds and carries on the conversation by SMS, in the customer's language. One set of workflows serves every client | Make.com, Twilio, OpenAI, A2P 10DLC |
-| [Review Request Engine](case-studies/03-review-request-engine.md) | Sends personalized AI review requests after each job, with a human cancel window and compliance built in | Google Apps Script, Sheets, Claude API |
+| [Review Request Engine](case-studies/03-review-request-engine.md) | Sends personalized AI review requests after each job, with a human cancel window and compliance built in. Drafts review responses grounded in the business's own approved past replies (TF-IDF retrieval, audit-logged) | Google Apps Script, Sheets, Claude API, Python |
 | [LLM Two-Pass Evaluation](https://github.com/Dev-Fola/llm-two-pass-eval) | Measures whether a second AI pass catches the first one's mistakes. Found the audit fixed costly omissions but broke correct math; moving arithmetic into code lifted fully correct reports from 80% to 92% | Python, Gemini API, pytest |
 
 ## Repo map

@@ -1,0 +1,91 @@
+[
+  {
+    "job_id": "NR-2001",
+    "star_rating": 5,
+    "service": "roof repair",
+    "staff_names": [
+      "Carlos"
+    ],
+    "review": "Carlos and the crew found a leak around our chimney that two other companies missed. Fixed in one afternoon and they cleaned up every nail.",
+    "reference": "Thank you for trusting us with your roof repair in Plano. Chimney leaks hide well, and we're glad we found yours and left the yard clean. Here's to a dry, quiet roof through storm season. See you around the neighborhood!"
+  },
+  {
+    "job_id": "NR-2002",
+    "star_rating": 1,
+    "service": "gutter installation",
+    "staff_names": [],
+    "review": "Gutters started pulling away from the fascia two weeks after install. Called three times and nobody called back.",
+    "reference": "We're sorry your gutter installation in Plano is pulling loose and that your calls went unanswered. That isn't the standard we hold ourselves to. Please call our office so we can fix it at no charge and make it right. We want every neighbor to feel good about calling us."
+  },
+  {
+    "job_id": "NR-2003",
+    "star_rating": 5,
+    "service": "storm damage inspection",
+    "staff_names": [
+      "Jenna"
+    ],
+    "review": "After the hail last week Jenna walked our roof, took great photos, and helped us understand what to tell our insurance adjuster.",
+    "reference": "Thank you for letting us handle your storm damage inspection in Plano. Hail claims are stressful, and we're glad clear photos made the insurance talk easier. Here's to a dry, quiet roof through storm season. See you around the neighborhood!"
+  },
+  {
+    "job_id": "NR-2004",
+    "star_rating": 3,
+    "service": "roof replacement",
+    "staff_names": [],
+    "review": "New roof looks good but the job ran two days over and we had shingle scraps in the flower beds.",
+    "reference": "Thank you for the honest feedback on your roof replacement in Plano. We're glad the new roof looks good, and we hear you on the delay and the flower beds. We're tightening up cleanup. See you around the neighborhood!"
+  },
+  {
+    "job_id": "NR-2005",
+    "star_rating": 5,
+    "service": "emergency tarp service",
+    "staff_names": [],
+    "review": "A tree limb punched through our roof at 11pm during the storm. They had a tarp on it within two hours.",
+    "reference": "We appreciate you calling us for emergency tarp service in Plano. A limb through the roof at night is scary, and that's why we keep a crew on call. Here's to a dry, quiet roof through storm season. See you around the neighborhood!"
+  },
+  {
+    "job_id": "NR-2006",
+    "star_rating": 2,
+    "service": "skylight repair",
+    "staff_names": [
+      "Dave"
+    ],
+    "review": "Dave was polite but the skylight still drips when it rains hard. Disappointed.",
+    "reference": "We're sorry your skylight repair in Plano didn't stop the drip. That isn't the standard we hold ourselves to. Please call our office so we can send a crew back at no charge and make it right. We want every neighbor to feel good about calling us."
+  },
+  {
+    "job_id": "NR-2007",
+    "star_rating": 4,
+    "service": "gutter cleaning",
+    "staff_names": [],
+    "review": "Gutters were packed with leaves and seed pods. Good job overall, a bit pricier than I expected.",
+    "reference": "Thanks for the review of your gutter cleaning in Plano. Seed pods pack in tight, and your downspouts should run free now. Fair point on price, and we're happy to walk through it. See you around the neighborhood!"
+  },
+  {
+    "job_id": "NR-2008",
+    "star_rating": 5,
+    "service": "roof replacement",
+    "staff_names": [
+      "Marcus",
+      "Tony"
+    ],
+    "review": "Marcus explained the impact-resistant shingle options and Tony's crew finished the whole roof in a day. Our insurance premium even went down.",
+    "reference": "Thank you for trusting us with your roof replacement in Plano. Impact-resistant shingles are a smart call for hail season, and a lower premium is a nice bonus. Here's to a dry, quiet roof through storm season. See you around the neighborhood!"
+  },
+  {
+    "job_id": "NR-2009",
+    "star_rating": 1,
+    "service": "roof inspection",
+    "staff_names": [],
+    "review": "Inspection report showed up a week late and we almost missed our closing date.",
+    "reference": "We're sorry your roof inspection report in Plano arrived late and put your closing at risk. That isn't the standard we hold ourselves to. Please call our office so we can make it right. We want every neighbor to feel good about calling us."
+  },
+  {
+    "job_id": "NR-2010",
+    "star_rating": 4,
+    "service": "attic ventilation upgrade",
+    "staff_names": [],
+    "review": "Upstairs is noticeably cooler since they added the ridge vents. Scheduling took a while though.",
+    "reference": "Thank you for the review of your attic ventilation upgrade in Plano. A cooler upstairs is the goal, and we hear you on scheduling. Here's to a dry, quiet roof through storm season. See you around the neighborhood!"
+  }
+]

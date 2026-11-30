@@ -5,6 +5,10 @@
  * Stack: Google Sheets (DB) + GAS (Engine) + Claude API (AI) + Gmail (Send)
  * Compliance: Anti-Gating + Staff Privacy Wall + FCC 1-to-1 + FTC + Auto-Shred
  * Configuration: set ANTHROPIC_API_KEY in Script Properties.
+ *
+ * Retrieval (added Nov 2026): review responses are grounded in the business's
+ * own owner-approved past responses. See code/review-request-engine/retrieval/
+ * for the Python version, tests and evaluation.
  *****************************************************************************/
 
 var CLAUDE_MODEL = 'claude-sonnet-4-5';
@@ -27,7 +31,7 @@ function bootstrap() {
     'DB_Clients': ['Client_ID','Brand_Name','Industry','SEO_Keywords','City','SMTP_Email','HITL_Mode'],
     'DB_Jobs': ['Job_ID','Client_ID','Cust_Name','Cust_Email','Service_Type','Tech_Name','Status','Sent_Date','Consent_Timestamp','Consent_IP'],
     'Settings_Personas': ['Industry','Tone','Keyword_Strategy','Forbidden_Phrases'],
-    'Archive_Log': ['Job_ID','Star_Rating','AI_Response_Draft','Final_Post_Status','Shred_Date']
+    'Archive_Log': ['Job_ID','Star_Rating','AI_Response_Draft','Final_Post_Status','Shred_Date','Retrieved_Job_IDs']
   };
   Object.keys(schema).forEach(function(name) {
     var sh = ss.getSheetByName(name);
@@ -171,6 +175,101 @@ function logConsent_(jobId, e) {
   }
 }
 
+
+// === RETRIEVAL (pure functions; mirrored in retrieval/src/retrieval.py) START ===
+var RR_STOPWORDS = ("a about above after again against all am an and any are as at be because been before being below " +
+  "between both but by can could did do does doing down during each few for from further had has have " +
+  "having he her here hers herself him himself his how i if in into is it its itself just let me more " +
+  "most my myself no nor not now of off on once only or other our ours ourselves out over own same she " +
+  "should so some such than that that's the their theirs them themselves then there these they this " +
+  "those through to too under until up very was we were what when where which while who whom why will " +
+  "with would you your yours yourself yourselves us it's we're you're i'm we've").split(' ');
+var RR_STOP = {};
+RR_STOPWORDS.forEach(function(w) { RR_STOP[w] = true; });
+var RR_FOOTER = /\s*Drafted with AI assistance\.[\s\S]*$/i;
+
+function rrClean_(text) { return String(text || '').replace(RR_FOOTER, '').trim(); }
+
+function rrTokenize_(text) {
+  var m = String(text || '').toLowerCase().match(/[a-z0-9']+/g) || [];
+  return m.filter(function(t) { return t.length > 1 && !RR_STOP[t]; });
+}
+
+function rrStarBand_(stars) { return stars <= 2 ? 'negative' : (stars == 3 ? 'neutral' : 'positive'); }
+
+function rrVector_(tokens, idf) {
+  var counts = {}, vec = {}, norm = 0, t;
+  tokens.forEach(function(tok) { if (idf.hasOwnProperty(tok)) counts[tok] = (counts[tok] || 0) + 1; });
+  for (t in counts) { vec[t] = (1 + Math.log(counts[t])) * idf[t]; norm += vec[t] * vec[t]; }
+  norm = Math.sqrt(norm);
+  if (!norm) return {};
+  for (t in vec) vec[t] = vec[t] / norm;
+  return vec;
+}
+
+// docs: [{jobId, stars, text}] -> index
+function rrBuildIndex_(docs) {
+  var tokenized = docs.map(function(d) { return rrTokenize_(d.text); });
+  var df = {}, n = docs.length, idf = {};
+  tokenized.forEach(function(toks) {
+    var seen = {};
+    toks.forEach(function(t) { if (!seen[t]) { seen[t] = true; df[t] = (df[t] || 0) + 1; } });
+  });
+  for (var t in df) idf[t] = Math.log((1 + n) / (1 + df[t])) + 1;
+  return { docs: docs, idf: idf, vectors: tokenized.map(function(toks) { return rrVector_(toks, idf); }) };
+}
+
+// Top-k past responses, same star band first, then by score, then by Job_ID.
+function rrQuery_(index, reviewText, stars, service, k) {
+  var q = rrVector_(rrTokenize_((service || '') + ' ' + reviewText), index.idf);
+  var band = rrStarBand_(stars);
+  var scored = index.docs.map(function(d, i) {
+    var v = index.vectors[i], score = 0;
+    for (var t in q) score += q[t] * (v[t] || 0);
+    return { jobId: d.jobId, stars: d.stars, text: d.text, score: score, other: rrStarBand_(d.stars) !== band };
+  });
+  scored.sort(function(a, b) {
+    if (a.other !== b.other) return a.other ? 1 : -1;
+    if (a.score !== b.score) return b.score - a.score;
+    return a.jobId < b.jobId ? -1 : (a.jobId > b.jobId ? 1 : 0);
+  });
+  return scored.slice(0, k || 3).map(function(x) {
+    return { jobId: x.jobId, stars: x.stars, text: x.text, score: Math.round(x.score * 10000) / 10000 };
+  });
+}
+
+function rrExamplesSection_(examples) {
+  if (!examples.length) return '';
+  var lines = ['', 'EXAMPLES OF OUR PAST RESPONSES (approved by the owner).',
+    'Match their voice, warmth and sign-off. Do NOT copy their sentences, and do NOT reuse their',
+    'specific details (jobs, problems, dates). Respond only to the new review.'];
+  examples.forEach(function(ex, i) { lines.push((i + 1) + '. (' + ex.stars + '-star review) "' + ex.text + '"'); });
+  return lines.join('\n') + '\n';
+}
+
+function rrFormatForSheet_(examples) {
+  return examples.map(function(e) { return e.jobId + ':' + e.score.toFixed(2); }).join('|');
+}
+// === RETRIEVAL (pure functions) END ===
+
+// This client's owner-approved past responses from Archive_Log (joined to DB_Jobs by Job_ID).
+function loadApprovedResponses_(clientId, jobsData) {
+  var arch = ss_().getSheetByName('Archive_Log').getDataRange().getValues();
+  var h = arch[0];
+  var clientJobs = {};
+  for (var i = 1; i < jobsData.length; i++) if (jobsData[i][1] == clientId) clientJobs[jobsData[i][0]] = true;
+  var docs = [];
+  for (var r = 1; r < arch.length; r++) {
+    var status = String(arch[r][h.indexOf('Final_Post_Status')]).toLowerCase();
+    var jobId = arch[r][h.indexOf('Job_ID')];
+    if ((status === 'posted' || status === 'approved') && clientJobs[jobId]) {
+      var text = rrClean_(arch[r][h.indexOf('AI_Response_Draft')]);
+      if (text) docs.push({ jobId: String(jobId), stars: Number(arch[r][h.indexOf('Star_Rating')]), text: text });
+    }
+  }
+  return docs;
+}
+
 function generateAIResponse(jobId, starRating, reviewText) {
   var ss = ss_();
   var jobs     = ss.getSheetByName('DB_Jobs').getDataRange().getValues();
@@ -198,8 +297,9 @@ function generateAIResponse(jobId, starRating, reviewText) {
     + '- NEVER mention staff, technician, attorney, or employee by name.\n'
     + '- Forbidden phrases: ' + persona[3] + '\n'
     + '- Naturally weave "' + job[4] + ' in ' + client[4] + '" into response.\n'
-    + '- Under 60 words. No AI references. End with community-focused close.\n'
-    + 'Output ONLY the response text. No preamble.';
+    + '- Under 60 words. No AI references. End with community-focused close.\n';
+  var examples = rrQuery_(rrBuildIndex_(loadApprovedResponses_(job[1], jobs)), reviewText, starRating, job[4], 3);
+  systemPrompt += rrExamplesSection_(examples) + 'Output ONLY the response text. No preamble.';
   var payload = JSON.stringify({
     model: CLAUDE_MODEL,
     max_tokens: 400,
@@ -216,8 +316,8 @@ function generateAIResponse(jobId, starRating, reviewText) {
   var json = JSON.parse(resp.getContentText());
   var text = (json.content && json.content[0] && json.content[0].text) || '[AI error: ' + resp.getContentText() + ']';
   var draft = text + '\n\nDrafted with AI assistance. Approved by ' + client[1] + '.';
-  ss.getSheetByName('Archive_Log').appendRow([jobId, starRating, draft, 'Pending_HITL', new Date(Date.now() + SHRED_DAYS * 86400000)]);
-  Logger.log('AI draft generated for job ' + jobId);
+  ss.getSheetByName('Archive_Log').appendRow([jobId, starRating, draft, 'Pending_HITL', new Date(Date.now() + SHRED_DAYS * 86400000), rrFormatForSheet_(examples)]);
+  Logger.log('AI draft generated for job ' + jobId + ' | grounded on: ' + (rrFormatForSheet_(examples) || 'none'));
   return draft;
 }
 
