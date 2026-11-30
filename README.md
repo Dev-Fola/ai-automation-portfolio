@@ -1,0 +1,36 @@
+# AI Automation Portfolio
+
+Technical program manager with 13+ years of Agile delivery and systems integration at Fortune 500 companies. In 2026 I designed and built three AI products on my own, end to end. This repo documents how they work, the decisions behind them and what broke along the way.
+
+## Projects
+
+| Project | What it does | Stack |
+|---|---|---|
+| [Claim Dispute Analyzer](case-studies/01-claim-dispute-analyzer.md) | Compares two competing cost estimates on an insurance claim and writes the dispute report and supplement letter. Two AI passes: one drafts, one audits | Make.com, Claude API, web forms, Stripe |
+| [Missed-Call Text-Back](case-studies/02-missed-call-text-back.md) | Texts missed callers within seconds and carries on the conversation by SMS, in the customer's language. One set of workflows serves every client | Make.com, Twilio, OpenAI, A2P 10DLC |
+| [Review Request Engine](case-studies/03-review-request-engine.md) | Sends personalized AI review requests after each job, with a human cancel window and compliance built in | Google Apps Script, Sheets, Claude API |
+
+## Repo map
+
+```
+case-studies/     One page per product: problem, architecture diagram, decisions
+workflows/        Step-by-step specs of the production automations, plus lessons learned
+code/             Apps Script source (early version of the review engine)
+playbooks/        Client onboarding checklist and SMS compliance approach
+```
+
+## How I work
+
+- **Design for many clients from the start.** One workflow plus a config record per client, never a copy per client.
+- **Put AI output behind a check.** A second model pass, a human cancel window, or both.
+- **Build compliance into the workflow.** Opt-outs, disclosures and data deletion are part of the flow, not a policy document.
+- **Every failure alerts a human.** Each outbound step has an error route.
+- **Write it down.** If a process repeats, it gets a checklist.
+
+## Skills shown here
+
+LLM integration (Claude and OpenAI APIs) · prompt engineering · multi-pass AI review · workflow automation (Make.com) · webhooks and REST APIs · Twilio voice and SMS · JavaScript (Google Apps Script) · multi-tenant data design · SMS and email compliance (A2P 10DLC, FTC) · runbooks and onboarding playbooks
+
+## A note on what's here
+
+All client data, phone numbers, keys, account IDs and branding have been removed. Product names are descriptive rather than the original brand names. The workflow specs are written from the live configurations.
