@@ -2,6 +2,14 @@
 
 **When a service business misses a call, the caller gets a personalized AI text within seconds, and the conversation continues by text.**
 
+## Try it live
+
+**Call (469) 398-8482 and let it ring out.** Within seconds you'll get a text from *Dallas Restoration Pro*, a fictional demo business running on the production system. Reply to it, for example "I have a leak in my basement", and the AI answers by text. Try to break it too: it's instructed to stay on topic and never promise times or prices.
+
+<img src="missed-call-demo.jpg" alt="The demo's first text after a missed call, with a booking link" width="300">
+
+*Demo notes: one text per caller per hour. Reply STOP and you'll never be texted again. Your number is used only to run the demo and is deleted after 30 days. Replies are AI-generated for a fictional business, so don't send real emergencies.*
+
 ## The problem
 
 For a service business, a missed call is often a lost job, because the caller dials the next company on the list. Small businesses can't answer every call, especially after hours.
@@ -53,6 +61,14 @@ flowchart TB
 ## What went wrong and how I fixed it
 
 The reply handler once silently dropped almost every message, because the STOP check sat in line and ended the run for anything that wasn't STOP. I rebuilt it as two independent router branches. Full write-up in [`lessons-learned.md`](../workflows/lessons-learned.md).
+
+Before publishing the live demo (Dec 3, 2026) I audited every workflow and found four more bugs:
+- **The 4-hour follow-up had never sent.** Its search filter put a formula where the data store expects a field name, the contacts table had no column for the client's sending number, and the message hard-coded one booking link. I rebuilt it to search on contact time, send from the client's own number with the client's own link, and update one field instead of overwriting the record.
+- **Replies never marked a contact as "replied"**, so the follow-up would have nagged people who already answered. Added.
+- **The first text couldn't tell business hours from after hours**: the prompt asked the model to "check the time" but never gave it the time. Make now passes the current Central-time hour.
+- **Spanish detection used area codes the model never saw.** The first text is now English, and replies switch to Spanish when the customer writes in Spanish.
+
+I also added prompt-injection guardrails on replies, a one-text-per-hour limit per caller, and a nightly job that deletes contact data after 30 days (opt-outs are kept, so STOP stays honored).
 
 ## Stack
 
