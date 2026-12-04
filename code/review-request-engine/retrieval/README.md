@@ -1,5 +1,7 @@
 # Retrieval for the Review Request Engine
 
+[![Tests](https://github.com/Dev-Fola/ai-automation-portfolio/actions/workflows/retrieval-tests.yml/badge.svg)](https://github.com/Dev-Fola/ai-automation-portfolio/actions/workflows/retrieval-tests.yml)
+
 Grounds AI-drafted review responses in the business's **own owner-approved past responses**, so new drafts sound like that business instead of a generic template.
 
 **Status:** built and tested, not yet in production with paying customers. All sample data below is fictional.
